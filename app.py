@@ -1,28 +1,32 @@
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 import sqlite3
 from functools import wraps
+from contextlib import closing
+
+from config import Config
+from logger import logger
 
 app = Flask(__name__)
 
-# API authentication key
-API_KEY = "student123"
+app.config.from_object(Config)
 
 
-# Connect to database
+# Database connection
 def get_connection():
-    connection = sqlite3.connect("students.db")
+    connection = sqlite3.connect(app.config["DATABASE"])
     connection.row_factory = sqlite3.Row
     return connection
 
 
-# Check API key
+# API authentication
 def require_api_key(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
         key = request.headers.get("X-API-Key")
 
-        if key != API_KEY:
+        if key != app.config["API_KEY"]:
+            logger.warning("Unauthorized API access attempt")
             return jsonify({"error": "Unauthorized access"}), 401
 
         return function(*args, **kwargs)
@@ -30,8 +34,9 @@ def require_api_key(function):
     return wrapper
 
 
-# Validate student information
+# Student validation
 def validate_student(data):
+
     if not isinstance(data, dict):
         return "Please provide student details in JSON format"
 
@@ -62,104 +67,171 @@ def validate_student(data):
 # Home endpoint
 @app.route("/", methods=["GET"])
 def home():
+    logger.info("Home endpoint accessed")
+
     return jsonify({
         "message": "Student Management REST API is running!"
-    })
+    }), 200
+
+
+# Dashboard - Display student management website
+@app.route("/dashboard", methods=["GET"])
+def dashboard():
+    logger.info("Student dashboard accessed")
+    return render_template("index.html")
 
 
 # CREATE - Add student
 @app.route("/students", methods=["POST"])
 @require_api_key
 def add_student():
+
     data = request.get_json(silent=True)
     error = validate_student(data)
 
     if error:
         return jsonify({"error": error}), 400
 
-    connection = get_connection()
-    cursor = connection.cursor()
+    try:
+        with closing(get_connection()) as connection:
+            with connection:
+                cursor = connection.cursor()
 
-    cursor.execute(
-        "INSERT INTO students (name, department, marks) VALUES (?, ?, ?)",
-        (data["name"].strip(), data["department"].strip(), data["marks"])
-    )
+                cursor.execute(
+                    """INSERT INTO students
+                    (name, department, marks)
+                    VALUES (?, ?, ?)""",
+                    (
+                        data["name"].strip(),
+                        data["department"].strip(),
+                        data["marks"]
+                    )
+                )
 
-    connection.commit()
-    student_id = cursor.lastrowid
-    connection.close()
+                student_id = cursor.lastrowid
 
-    return jsonify({
-        "message": "Student added successfully!",
-        "student_id": student_id
-    }), 201
+        logger.info("Student added: ID %s", student_id)
+
+        return jsonify({
+            "message": "Student added successfully!",
+            "student_id": student_id
+        }), 201
+
+    except sqlite3.Error:
+        logger.exception("Database error while adding student")
+        return jsonify({"error": "Database operation failed"}), 500
 
 
 # READ - View all students
 @app.route("/students", methods=["GET"])
 @require_api_key
 def get_students():
-    connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute("SELECT * FROM students")
-    students = cursor.fetchall()
+    try:
+        with closing(get_connection()) as connection:
+            cursor = connection.cursor()
+            cursor.execute("SELECT * FROM students")
+            students = cursor.fetchall()
 
-    connection.close()
+        logger.info("Student records retrieved")
 
-    return jsonify([dict(student) for student in students]), 200
+        return jsonify([dict(student) for student in students]), 200
+
+    except sqlite3.Error:
+        logger.exception("Database error while retrieving students")
+        return jsonify({"error": "Database operation failed"}), 500
 
 
 # UPDATE - Update student
 @app.route("/students/<int:student_id>", methods=["PUT"])
 @require_api_key
 def update_student(student_id):
+
     data = request.get_json(silent=True)
     error = validate_student(data)
 
     if error:
         return jsonify({"error": error}), 400
 
-    connection = get_connection()
-    cursor = connection.cursor()
+    try:
+        with closing(get_connection()) as connection:
+            with connection:
+                cursor = connection.cursor()
 
-    cursor.execute(
-        "UPDATE students SET name=?, department=?, marks=? WHERE id=?",
-        (data["name"].strip(), data["department"].strip(),
-         data["marks"], student_id)
-    )
+                cursor.execute(
+                    """UPDATE students
+                    SET name=?, department=?, marks=?
+                    WHERE id=?""",
+                    (
+                        data["name"].strip(),
+                        data["department"].strip(),
+                        data["marks"],
+                        student_id
+                    )
+                )
 
-    connection.commit()
-    updated = cursor.rowcount
-    connection.close()
+                updated = cursor.rowcount
 
-    if updated == 0:
-        return jsonify({"error": "Student not found"}), 404
+        if updated == 0:
+            return jsonify({"error": "Student not found"}), 404
 
-    return jsonify({"message": "Student updated successfully!"}), 200
+        logger.info("Student updated: ID %s", student_id)
+
+        return jsonify({
+            "message": "Student updated successfully!"
+        }), 200
+
+    except sqlite3.Error:
+        logger.exception("Database error while updating student")
+        return jsonify({"error": "Database operation failed"}), 500
 
 
 # DELETE - Delete student
 @app.route("/students/<int:student_id>", methods=["DELETE"])
 @require_api_key
 def delete_student(student_id):
-    connection = get_connection()
-    cursor = connection.cursor()
 
-    cursor.execute(
-        "DELETE FROM students WHERE id=?",
-        (student_id,)
-    )
+    try:
+        with closing(get_connection()) as connection:
+            with connection:
+                cursor = connection.cursor()
 
-    connection.commit()
-    deleted = cursor.rowcount
-    connection.close()
+                cursor.execute(
+                    "DELETE FROM students WHERE id=?",
+                    (student_id,)
+                )
 
-    if deleted == 0:
-        return jsonify({"error": "Student not found"}), 404
+                deleted = cursor.rowcount
 
-    return jsonify({"message": "Student deleted successfully!"}), 200
+        if deleted == 0:
+            return jsonify({"error": "Student not found"}), 404
+
+        logger.info("Student deleted: ID %s", student_id)
+
+        return jsonify({
+            "message": "Student deleted successfully!"
+        }), 200
+
+    except sqlite3.Error:
+        logger.exception("Database error while deleting student")
+        return jsonify({"error": "Database operation failed"}), 500
+
+
+# Application error handler
+@app.errorhandler(500)
+def internal_server_error(error):
+    logger.error("Internal server error: %s", error)
+
+    return jsonify({
+        "error": "Internal server error"
+    }), 500
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    logger.info("Student Management API starting")
+
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=app.config["DEBUG"]
+    )

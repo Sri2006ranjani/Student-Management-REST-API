@@ -1,103 +1,210 @@
+# Student Management System Using Python, Flask and SQLite
 
-# Student Management REST API using Flask and SQLite
+## 1. Project Overview
 
-## Project Overview
-This project is a Python REST API developed using Flask and SQLite to manage student records. It supports CRUD operations, API key authentication and input validation.
+The Student Management System is a web-based Python application developed using Flask, SQLite, HTML, CSS and JavaScript.
 
-## Features
-- Add student records
+It provides a simple and user-friendly interface to manage student records. Users can add, view, update and delete student information through a web dashboard.
+
+The application also provides REST API endpoints, API key authentication, input validation, exception handling and application logging.
+
+## 2. Key Features
+
+- Add new student records
 - View all student records
-- Update student information
+- Update existing student information
 - Delete student records
+- Interactive web-based dashboard
+- REST API development using Flask
 - API key authentication
-- Input validation
-- SQLite database storage
-- REST API endpoints
+- Input validation and error handling
+- SQLite database integration
+- Application logging
+- Automated API testing
 
-## Technologies Used
-- Python
-- Flask
-- SQLite
-- Requests
-- REST API
-- JSON
+## 3. Technologies Used
 
-## Project Structure
+| Technology | Purpose |
+|---|---|
+| Python | Backend development |
+| Flask | Web framework and REST API |
+| SQLite | Database management |
+| HTML | Website structure |
+| CSS | Website styling |
+| JavaScript | Frontend functionality |
+| Requests | API testing |
+| Git and GitHub | Version control |
+
+## 4. Project Architecture
+
+The application follows a simple client-server architecture.
+
+1. Frontend: HTML, CSS and JavaScript provide the student management dashboard.
+2. Backend: Flask handles application routes, API requests and business logic.
+3. Database: SQLite stores student information.
+4. Authentication: API key authentication protects student management endpoints.
+5. Logging: Application events and errors are recorded in a log file.
+
+## 5. Project Folder Structure
 
 ```text
 Python_Application_Development/
 │
 ├── app.py
+├── config.py
 ├── database.py
-├── test_all.py
-├── test_auth.py
-├── test_validation.py
-├── students.db
+├── logger.py
 ├── requirements.txt
 ├── README.md
-└── venv/
+├── students.db
+│
+├── logs/
+│   └── app.log
+│
+├── templates/
+│   └── index.html
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   │
+│   └── js/
+│       └── script.js
+│
+├── tests/
+│   ├── test_all.py
+│   ├── test_api.py
+│   ├── test_auth.py
+│   ├── test_delete.py
+│   ├── test_get.py
+│   ├── test_update.py
+│   └── test_validation.py
+│
+└── .gitignore
 ```
 
-## API Endpoints
+## 6. Database Schema
 
-| Method | Endpoint | Description |
+Database name: `students.db`
+
+Table name: `students`
+
+| Column | Data Type | Description |
 |---|---|---|
-| GET | / | Check API status |
-| POST | /students | Add a student |
-| GET | /students | View all students |
-| PUT | /students/{id} | Update student |
-| DELETE | /students/{id} | Delete student |
+| id | INTEGER | Primary key, auto-increment |
+| name | TEXT | Student name |
+| department | TEXT | Student department |
+| marks | REAL | Student marks |
 
-## Authentication
+## 7. API Endpoints
 
-The API uses an API key for protected endpoints.
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Check API status |
+| GET | `/dashboard` | Open student dashboard |
+| POST | `/students` | Add a student |
+| GET | `/students` | Retrieve student records |
+| PUT | `/students/<id>` | Update student information |
+| DELETE | `/students/<id>` | Delete a student |
 
-Header:
+## 8. Authentication
+
+The application uses API key authentication for protected student endpoints.
+
+Required HTTP header:
+
 `X-API-Key: student123`
 
-## Sample Student JSON
+The default key is intended for local development and demonstration. A secure environment variable should be configured for deployment.
 
-```json
-{
-  "name": "Sriranjani",
-  "department": "ECE",
-  "marks": 95
-}
+## 9. Installation and Setup
+
+### Step 1: Clone the repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-## Installation
+### Step 2: Navigate to the project folder
 
-1. Create and activate a virtual environment.
-2. Install the required packages:
+```bash
+cd Python_Application_Development
+```
+
+### Step 3: Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+### Step 4: Activate the virtual environment
+
+Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### Step 5: Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Create the database:
+### Step 6: Initialize the database
 
 ```bash
 python database.py
 ```
 
-4. Start the Flask application:
+### Step 7: Start the application
 
 ```bash
 python app.py
 ```
 
-## Testing
+### Step 8: Open the dashboard
 
-Keep the Flask server running and open another terminal.
+Visit:
 
-Run the consolidated test file:
+`http://127.0.0.1:5000/dashboard`
+
+Enter the configured API key and click Load Students to retrieve student records.
+
+## 10. Automated Testing
+
+Run the consolidated test script from the project root:
 
 ```bash
-python test_all.py
+python tests/test_all.py
 ```
 
-The tests check API status, authentication, CRUD operations and input validation.
+The automated tests verify:
 
-## Conclusion
+- API availability
+- Authentication
+- Adding student records
+- Retrieving student records
+- Updating student records
+- Deleting student records
+- Input validation
 
-This project demonstrates the development of a Python REST API using Flask and SQLite, including CRUD operations, authentication, validation and endpoint testing.
+The application was tested successfully, with the expected HTTP responses returned by the test cases.
+
+## 11. Exception Handling and Logging
+
+The application uses exception handling to manage database errors and unexpected failures.
+
+Application logs are maintained in:
+
+`logs/app.log`
+
+Logging helps track application activity, errors and debugging information.
+
+## 12. Conclusion
+
+The Student Management System demonstrates practical Python application development using Flask, SQLite and frontend web technologies.
+
+It integrates REST API development, database operations, authentication, validation, logging and automated testing into one web-based application.
+
+The project provides practical experience in developing and managing a complete Python web application.

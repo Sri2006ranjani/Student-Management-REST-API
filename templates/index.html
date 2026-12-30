@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <header class="header">
+        <h1>Student Management System</h1>
+        <p>Manage student records efficiently</p>
+    </header>
+
+    <main class="container">
+
+        <section class="dashboard">
+            <div class="card">
+                <h3>Total Students</h3>
+                <p id="totalStudents">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Department</h3>
+                <p>ECE & Others</p>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h2 id="formTitle">Add New Student</h2>
+
+            <form id="studentForm">
+                <input type="text" id="name"
+                    placeholder="Student Name" required>
+
+                <input type="text" id="department"
+                    placeholder="Department" required>
+
+                <input type="number" id="marks"
+                    placeholder="Marks (0-100)"
+                    min="0" max="100" step="any" required>
+
+                <button type="submit" id="submitButton">
+                    Add Student
+                </button>
+
+                <button type="button" id="cancelButton"
+                    hidden>
+                    Cancel Edit
+                </button>
+            </form>
+
+            <p id="message"></p>
+        </section>
+
+        <section class="table-section">
+            <h2>Student Records</h2>
+
+            <input type="password" id="apiKey"
+                placeholder="Enter API Key">
+
+            <button type="button" id="loadButton">
+                Load Students
+            </button>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Marks</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTable">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
