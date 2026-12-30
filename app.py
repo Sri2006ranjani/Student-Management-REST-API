@@ -6,10 +6,13 @@ from contextlib import closing
 
 from config import Config
 from logger import logger
+from database import create_database
 
 app = Flask(__name__)
-
 app.config.from_object(Config)
+
+# Automatically initialize the database when the app starts
+create_database()
 
 
 # Database connection
@@ -74,7 +77,7 @@ def home():
     }), 200
 
 
-# Dashboard - Display student management website
+# Dashboard
 @app.route("/dashboard", methods=["GET"])
 def dashboard():
     logger.info("Student dashboard accessed")
@@ -182,7 +185,7 @@ def update_student(student_id):
         }), 200
 
     except sqlite3.Error:
-        logger.exception("Database error while updating student")
+        logger.exception("Database error while updating students")
         return jsonify({"error": "Database operation failed"}), 500
 
 
@@ -213,7 +216,7 @@ def delete_student(student_id):
         }), 200
 
     except sqlite3.Error:
-        logger.exception("Database error while deleting student")
+        logger.exception("Database error while deleting students")
         return jsonify({"error": "Database operation failed"}), 500
 
 
